@@ -48,12 +48,13 @@ export function useFormat() {
   }
 
   const difficultyColor = (level: string): string => {
+    // 编辑档案风：低饱和大地色，焦赭作中级强调
     const map: Record<string, string> = {
-      beginner: 'bg-accent-green/20 text-accent-green',
-      intermediate: 'bg-accent-blue/20 text-accent-blue',
-      advanced: 'bg-accent-purple/20 text-accent-purple'
+      beginner: 'bg-accent-green/10 text-accent-green',
+      intermediate: 'bg-accent-sienna/10 text-accent-sienna',
+      advanced: 'bg-accent-purple/10 text-accent-purple'
     }
-    return map[level] || 'bg-text-muted/20 text-text-muted'
+    return map[level] || 'bg-text-muted/10 text-text-muted'
   }
 
   return {

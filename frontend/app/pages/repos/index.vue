@@ -3,10 +3,11 @@
     <div class="max-w-7xl mx-auto px-6">
       <!-- 页面标题 -->
       <div class="mb-8">
-        <h1 class="text-3xl md:text-4xl font-bold text-text-primary mb-2">
+        <span class="kicker mb-2">GitHub 动态</span>
+        <h1 class="display text-3xl md:text-4xl text-text-primary mb-2">
           仓库动态
         </h1>
-        <p class="text-text-secondary">
+        <p class="text-text-muted">
           追踪 GitHub 上最热门的 AI 开源项目 · 按 star 数量筛选
         </p>
       </div>
@@ -16,15 +17,15 @@
         <div class="flex flex-col md:flex-row md:items-center gap-4">
           <!-- 主题筛选 -->
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-text-muted text-sm whitespace-nowrap">主题：</span>
+            <span class="text-text-muted text-sm whitespace-nowrap">主题</span>
             <button
               v-for="topic in allTopics"
               :key="topic.name"
               :class="[
-                'chip text-xs transition-colors',
+                'chip border transition-colors',
                 selectedTopics.includes(topic.name)
-                  ? 'bg-accent-purple/20 text-accent-purple'
-                  : 'bg-white/5 text-text-secondary hover:bg-white/10'
+                  ? 'bg-accent-sienna/10 text-accent-sienna border-accent-sienna/40'
+                  : 'bg-transparent text-text-secondary border-text-muted/25 hover:border-accent-sienna/40 hover:text-accent-sienna'
               ]"
               @click="toggleTopic(topic.name)"
             >
@@ -32,7 +33,7 @@
             </button>
             <button
               v-if="selectedTopics.length > 0"
-              class="chip text-xs bg-white/5 text-text-muted hover:bg-white/10 transition-colors"
+              class="chip border border-text-muted/25 text-text-muted hover:text-text-primary transition-colors"
               @click="selectedTopics = []"
             >
               清除
@@ -43,7 +44,7 @@
             <!-- 排序 -->
             <select
               v-model="sortBy"
-              class="bg-bg-card border border-white/10 rounded-lg px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:border-accent-purple/50"
+              class="bg-bg-card border border-text-muted/25 rounded-chip px-3 py-1.5 text-sm text-text-primary focus:outline-none focus:border-accent-sienna/50"
             >
               <option value="stars">Star 总数</option>
               <option value="weekly_gain">本周增长</option>
@@ -56,21 +57,21 @@
       <!-- 最近更新提示 -->
       <div v-if="lastFetch" class="flex items-center gap-2 mb-6 text-sm text-text-muted">
         <span class="w-2 h-2 rounded-full bg-accent-green"></span>
-        最近更新：{{ formatDate(lastFetch.finished_at) }} · {{ lastFetch.new_count }} 个新仓库
+        最近更新：{{ formatDate(lastFetch.finished_at) }} · <span class="tnum">{{ lastFetch.new_count }}</span> 个新仓库
       </div>
 
       <!-- 结果计数 -->
-      <div class="text-text-muted text-sm mb-4">
+      <div class="text-text-muted text-sm mb-4 tnum">
         共 {{ total }} 个仓库
       </div>
 
       <!-- 仓库网格 -->
       <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         <div v-for="i in 9" :key="i" class="card p-5 h-48 animate-pulse">
-          <div class="h-5 bg-white/10 rounded w-3/4 mb-4"></div>
-          <div class="h-4 bg-white/5 rounded w-full mb-2"></div>
-          <div class="h-4 bg-white/5 rounded w-5/6 mb-4"></div>
-          <div class="h-6 bg-white/5 rounded-full w-20"></div>
+          <div class="h-5 bg-text-muted/15 rounded w-3/4 mb-4"></div>
+          <div class="h-4 bg-text-muted/10 rounded w-full mb-2"></div>
+          <div class="h-4 bg-text-muted/10 rounded w-5/6 mb-4"></div>
+          <div class="h-6 bg-text-muted/10 rounded w-20"></div>
         </div>
       </div>
 
@@ -85,10 +86,7 @@
 
       <!-- 加载更多 -->
       <div v-if="hasMore && !loading" class="text-center mt-10">
-        <button
-          @click="loadMore"
-          class="px-6 py-2.5 border border-white/15 text-text-primary text-sm font-medium rounded-lg hover:bg-white/5 transition-colors"
-        >
+        <button @click="loadMore" class="btn-ghost">
           加载更多
         </button>
       </div>

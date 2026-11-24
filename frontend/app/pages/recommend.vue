@@ -2,10 +2,11 @@
   <div class="max-w-6xl mx-auto px-6 py-14">
     <!-- 页头 -->
     <header class="text-center mb-10">
-      <h1 class="text-3xl md:text-4xl font-bold mb-3">
-        <span class="gradient-text">帮我挑一个能跑起来的项目</span>
+      <span class="kicker mb-3">智能推荐</span>
+      <h1 class="display text-3xl md:text-4xl text-text-primary mb-3">
+        帮我挑一个能跑起来的项目
       </h1>
-      <p class="text-text-secondary text-sm md:text-base">
+      <p class="text-text-muted text-sm md:text-base">
         三个问题，给你 5 个真正适合你现在水平的 GitHub 项目
       </p>
     </header>
@@ -14,10 +15,10 @@
     <div v-if="stage === 'idle'" class="card p-10 text-center max-w-xl mx-auto">
       <p class="text-text-secondary mb-6 leading-relaxed">
         不用注册、不用登录。回答三个问题，我们按你的方向、水平和偏好排序，
-        并告诉你每个项目<span class="text-accent-blue">第一步该做什么</span>。
+        并告诉你每个项目<span class="text-accent-sienna">第一步该做什么</span>。
       </p>
       <button
-        class="px-7 py-3 bg-gradient-text text-white font-medium rounded-lg shadow-glow hover:shadow-glowBlue transition-all hover:-translate-y-0.5 disabled:opacity-60"
+        class="btn-primary"
         :disabled="loading"
         @click="start"
       >
@@ -29,13 +30,15 @@
     <div v-else-if="stage === 'question' && question" class="max-w-2xl mx-auto">
       <div class="card p-6 md:p-8">
         <div class="flex items-center justify-between mb-5">
-          <span class="text-xs text-text-muted">
+          <span class="text-xs text-text-muted tnum">
             第 {{ answeredCount + 1 }} 步 / 共 3 步
           </span>
-          <span class="chip text-xs">引擎：{{ engine === 'llm' ? 'LLM' : '规则' }}</span>
+          <span class="chip border border-text-muted/25 text-text-muted text-xs">
+            引擎：{{ engine === 'llm' ? 'LLM' : '规则' }}
+          </span>
         </div>
 
-        <h2 class="text-text-primary text-lg font-semibold mb-5">
+        <h2 class="display text-text-primary text-lg mb-5">
           {{ question.text }}
         </h2>
 
@@ -43,10 +46,10 @@
           <button
             v-for="option in question.options"
             :key="option.value"
-            class="text-left p-4 rounded-xl border transition-all duration-200"
+            class="text-left p-4 rounded-card border transition-all duration-200"
             :class="isSelected(option.value)
-              ? 'border-accent-blue bg-white/5'
-              : 'border-white/10 hover:border-white/25 hover:bg-white/5'"
+              ? 'border-accent-sienna/50 bg-accent-sienna/8'
+              : 'border-text-muted/20 hover:border-accent-sienna/40 hover:bg-text-muted/5'"
             @click="toggleOption(option.value)"
           >
             <div class="text-text-primary text-sm font-medium">{{ option.label }}</div>
@@ -59,7 +62,7 @@
         <div v-if="question.type === 'multi'" class="mt-6 flex items-center justify-between">
           <span class="text-xs text-text-muted">可多选，至少选 1 个</span>
           <button
-            class="px-6 py-2.5 bg-gradient-text text-white text-sm font-medium rounded-lg disabled:opacity-40"
+            class="btn-primary px-6 py-2.5 text-sm disabled:opacity-40"
             :disabled="selected.length === 0 || loading"
             @click="confirmMulti"
           >
@@ -77,23 +80,23 @@
 
     <!-- 结果 -->
     <div v-else-if="stage === 'result'">
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b hairline">
         <div class="text-sm text-text-secondary">
-          为你精选 {{ results.length }} 个项目
+          为你精选 <span class="tnum text-text-primary">{{ results.length }}</span> 个项目
           <span class="text-text-muted ml-2">
             （引擎：{{ engine === 'llm' ? 'LLM 精排' : '规则排序' }}）
           </span>
         </div>
         <div class="flex items-center gap-3">
           <button
-            class="px-4 py-2 text-sm rounded-lg border border-white/10 hover:border-white/30 transition-colors disabled:opacity-50"
+            class="btn-ghost px-4 py-2 text-sm disabled:opacity-50"
             :disabled="loading"
             @click="refresh"
           >
             换一批
           </button>
           <button
-            class="px-4 py-2 text-sm rounded-lg text-text-secondary hover:text-text-primary transition-colors"
+            class="text-sm text-text-secondary hover:text-text-primary transition-colors"
             @click="reset"
           >
             重新开始
@@ -105,19 +108,19 @@
         <article
           v-for="item in results"
           :key="item.repo_id"
-          class="card p-5 gradient-border transition-all duration-300 hover:shadow-glow"
+          class="card p-5"
         >
           <div class="flex items-start justify-between gap-3 mb-2">
             <a
               :href="item.url || `/repos/${item.repo_id}`"
               :target="item.url ? '_blank' : '_self'"
               rel="noopener"
-              class="text-text-primary font-semibold hover:text-accent-blue transition-colors line-clamp-1"
+              class="display text-text-primary font-medium hover:text-accent-sienna transition-colors line-clamp-1"
               @click="clickRepo(item)"
             >
               {{ item.full_name }}
             </a>
-            <span class="text-xs text-accent-gold shrink-0">★ {{ formatNumber(item.stars) }}</span>
+            <span class="text-xs text-accent-gold shrink-0 tnum">★ {{ formatNumber(item.stars) }}</span>
           </div>
 
           <p class="text-text-secondary text-sm leading-relaxed line-clamp-2 mb-3">
@@ -125,40 +128,40 @@
           </p>
 
           <!-- 推荐理由 -->
-          <div class="rounded-lg bg-white/5 p-3 mb-3">
-            <div class="text-xs text-accent-blue mb-1">为什么推荐你</div>
+          <div class="rounded-card p-3 mb-3" style="background-color: rgba(184,66,15,0.07);">
+            <div class="text-[11px] uppercase tracking-widest text-accent-sienna mb-1 font-medium">为什么推荐你</div>
             <p class="text-text-secondary text-sm leading-relaxed">{{ item.reason }}</p>
           </div>
 
           <!-- 第一步 -->
           <div class="text-sm mb-3">
-            <span class="text-xs text-accent-green mr-1.5">第一步</span>
+            <span class="text-[11px] uppercase tracking-widest text-accent-green mr-1.5 font-medium">第一步</span>
             <span class="text-text-secondary">{{ item.first_step }}</span>
           </div>
 
           <div class="flex flex-wrap gap-1.5 mb-4">
-            <TopicBadge v-for="topic in item.topics.slice(0, 3)" :key="topic" :name="topic">
+            <TopicBadge v-for="topic in item.topics.slice(0, 3)" :key="topic" :name="topic" size="sm">
               {{ topic }}
             </TopicBadge>
           </div>
 
           <!-- 关联文章 -->
-          <div v-if="item.related_articles?.length" class="border-t border-white/5 pt-3 mb-3">
-            <div class="text-xs text-text-muted mb-1.5">先补概念</div>
+          <div v-if="item.related_articles?.length" class="border-t hairline pt-3 mb-3">
+            <div class="text-[11px] uppercase tracking-widest text-text-muted mb-1.5">先补概念</div>
             <NuxtLink
               v-for="article in item.related_articles"
               :key="article.slug"
               :to="`/articles/${article.slug}`"
-              class="block text-xs text-text-secondary hover:text-accent-blue transition-colors line-clamp-1"
+              class="block text-xs text-text-secondary hover:text-accent-sienna transition-colors line-clamp-1"
             >
               · {{ article.title }}
             </NuxtLink>
           </div>
 
-          <div class="flex items-center justify-between pt-3 border-t border-white/5">
+          <div class="flex items-center justify-between pt-3 border-t hairline">
             <NuxtLink
               :to="`/repos/${item.repo_id}`"
-              class="text-sm text-accent-blue hover:underline"
+              class="link-underline text-sm text-accent-sienna"
               @click="clickRepo(item)"
             >
               查看详情 →

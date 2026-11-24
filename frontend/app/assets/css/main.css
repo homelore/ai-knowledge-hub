@@ -2,31 +2,68 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════════════════
+   编辑档案风 · 基础层
+   ═══════════════════════════════════════════════════ */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --ink: #1c1917;
+  --paper: #f3ede1;
+  --paper-2: #faf6ee;
+  --sienna: #b8420f;
+  --hairline: rgba(28, 25, 23, 0.12);
 }
 
 html,
 body {
-  background-color: #0f172a;
-  color: #e2e8f0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial,
-    sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue',
+    Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'ss01', 'cv11';
 }
 
-/* 渐变文字 */
+/* 纸纹噪点叠层 —— 固定在视口，不拦截事件 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.045;
+}
+
+#__nuxt {
+  position: relative;
+  z-index: 1;
+}
+
+/* 标题统一衬线 */
+h1, h2, h3, h4, h5 {
+  font-family: 'Fraunces', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
+    'STSong', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ═══════════════════════════════════════════════════
+   组件类（保留旧类名，重定义为编辑档案风）
+   ═══════════════════════════════════════════════════ */
+
+/* 渐变文字 → 直接用墨色（旧页面大量引用，保持不报错） */
 .gradient-text {
-  background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #34d399 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  background: none;
 }
 
-/* 渐变边框 */
+/* 渐变边框 → 改为细线 hairline */
 .gradient-border {
   position: relative;
 }
@@ -36,7 +73,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.3), rgba(52, 211, 153, 0.2));
+  background: linear-gradient(135deg, rgba(28, 25, 23, 0.14), rgba(28, 25, 23, 0.04));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -44,116 +81,174 @@ body {
   pointer-events: none;
 }
 
-/* 卡片基础样式 */
+/* 卡片：纸页 + 暖阴影 */
 .card {
-  @apply bg-gradient-card border border-white/5 rounded-card backdrop-blur-sm;
+  @apply bg-bg-card border rounded-card;
+  border-color: var(--hairline);
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -12px rgba(28, 25, 23, 0.18);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card:hover {
+  box-shadow: 0 2px 4px rgba(28, 25, 23, 0.06), 0 18px 40px -16px rgba(28, 25, 23, 0.28);
+  border-color: rgba(28, 25, 23, 0.22);
 }
 
-/* 胶囊标签 */
+/* 胶囊标签 → 编辑风：小字号、细边、无背景或淡底 */
 .chip {
-  @apply inline-flex items-center px-3 py-1 text-xs font-medium rounded-full;
+  @apply inline-flex items-center px-2.5 py-1 text-[11px] font-medium tracking-wide rounded-chip;
+  font-family: 'Manrope', sans-serif;
 }
 
-/* 滚动条 */
+/* ═══════════════════════════════════════════════════
+   编辑档案风专属类
+   ═══════════════════════════════════════════════════ */
+
+/* 眉题（kicker）：等宽大写小标签 */
+.kicker {
+  @apply inline-flex items-center text-[11px] font-mono uppercase tracking-widest2;
+  color: var(--sienna);
+  letter-spacing: 0.18em;
+}
+.kicker::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--sienna);
+  margin-right: 10px;
+  display: inline-block;
+}
+
+/* 展示标题 */
+.display {
+  font-family: 'Fraunces', 'Noto Serif SC', 'Source Han Serif SC', serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* 发丝分隔线 */
+.hairline {
+  border-color: var(--hairline);
+}
+
+/* 主按钮：墨色实心 */
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip transition-all;
+  background: var(--ink);
+  color: #faf6ee;
+}
+.btn-primary:hover {
+  background: var(--sienna);
+  transform: translateY(-1px);
+}
+
+/* 次按钮：墨线描边 */
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip transition-all;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--ink);
+  color: #faf6ee;
+}
+
+/* 链接下划线动效 */
+.link-underline {
+  background-image: linear-gradient(var(--sienna), var(--sienna));
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.3s ease;
+}
+.link-underline:hover {
+  background-size: 100% 1.5px;
+}
+
+/* 数字：等宽 tabular */
+.tnum {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* ═══════════════════════════════════════════════════
+   入场动画（错峰揭示）
+   ═══════════════════════════════════════════════════ */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal {
+  opacity: 0;
+  animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   滚动条（浅色）
+   ═══════════════════════════════════════════════════ */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 4px;
+  background: rgba(28, 25, 23, 0.2);
+  border-radius: 2px;
+  border: 2px solid var(--paper);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(28, 25, 23, 0.35);
 }
 
-/* 链接 */
+/* 链接默认色 */
 a {
-  @apply text-accent-blue hover:text-accent-purple transition-colors;
+  @apply transition-colors;
+  color: var(--sienna);
+}
+a:hover {
+  color: var(--ink);
 }
 
-/* Pygments 代码高亮 (Monokai 暗色主题) */
-.codehilite { background: #1a1b26; color: #f8f8f2; border-radius: 8px; padding: 1rem; overflow-x: auto; }
+/* ═══════════════════════════════════════════════════
+   Pygments 代码高亮（保留暗色，与纸底形成对比）
+   ═══════════════════════════════════════════════════ */
+.codehilite { background: #1c1917; color: #f8f8f2; border-radius: 4px; padding: 1rem; overflow-x: auto; }
 .codehilite .hll { background-color: #49483e }
-.codehilite .c { color: #7f7f7f } /* Comment */
-.codehilite .err { color: #ed007e; background-color: #1e0010 } /* Error */
-.codehilite .esc { color: #f8f8f2 } /* Escape */
-.codehilite .g { color: #f8f8f2 } /* Generic */
-.codehilite .k { color: #66d9ef } /* Keyword */
-.codehilite .l { color: #ae81ff } /* Literal */
-.codehilite .n { color: #f8f8f2 } /* Name */
-.codehilite .o { color: #ff4689 } /* Operator */
-.codehilite .x { color: #f8f8f2 } /* Other */
-.codehilite .p { color: #f8f8f2 } /* Punctuation */
-.codehilite .ch { color: #7f7f7f } /* Comment.Hashbang */
-.codehilite .cm { color: #7f7f7f } /* Comment.Multiline */
-.codehilite .cp { color: #7f7f7f } /* Comment.Preproc */
-.codehilite .cpf { color: #7f7f7f } /* Comment.PreprocFile */
-.codehilite .c1 { color: #7f7f7f } /* Comment.Single */
-.codehilite .cs { color: #7f7f7f } /* Comment.Special */
-.codehilite .gd { color: #ff4689 } /* Generic.Deleted */
-.codehilite .ge { color: #f8f8f2; font-style: italic } /* Generic.Emph */
-.codehilite .ges { color: #f8f8f2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
-.codehilite .gr { color: #f8f8f2 } /* Generic.Error */
-.codehilite .gh { color: #f8f8f2 } /* Generic.Heading */
-.codehilite .gi { color: #a6e22e } /* Generic.Inserted */
-.codehilite .go { color: #66d9ef } /* Generic.Output */
-.codehilite .gp { color: #ff4689; font-weight: bold } /* Generic.Prompt */
-.codehilite .gs { color: #f8f8f2; font-weight: bold } /* Generic.Strong */
-.codehilite .gu { color: #7f7f7f } /* Generic.Subheading */
-.codehilite .gt { color: #f8f8f2 } /* Generic.Traceback */
-.codehilite .kc { color: #66d9ef } /* Keyword.Constant */
-.codehilite .kd { color: #66d9ef } /* Keyword.Declaration */
-.codehilite .kn { color: #ff4689 } /* Keyword.Namespace */
-.codehilite .kp { color: #66d9ef } /* Keyword.Pseudo */
-.codehilite .kr { color: #66d9ef } /* Keyword.Reserved */
-.codehilite .kt { color: #66d9ef } /* Keyword.Type */
-.codehilite .ld { color: #e6db74 } /* Literal.Date */
-.codehilite .m { color: #ae81ff } /* Literal.Number */
-.codehilite .s { color: #e6db74 } /* Literal.String */
-.codehilite .na { color: #a6e22e } /* Name.Attribute */
-.codehilite .nb { color: #f8f8f2 } /* Name.Builtin */
-.codehilite .nc { color: #a6e22e } /* Name.Class */
-.codehilite .no { color: #66d9ef } /* Name.Constant */
-.codehilite .nd { color: #a6e22e } /* Name.Decorator */
-.codehilite .ni { color: #f8f8f2 } /* Name.Entity */
-.codehilite .ne { color: #a6e22e } /* Name.Exception */
-.codehilite .nf { color: #a6e22e } /* Name.Function */
-.codehilite .nl { color: #f8f8f2 } /* Name.Label */
-.codehilite .nn { color: #f8f8f2 } /* Name.Namespace */
-.codehilite .nx { color: #a6e22e } /* Name.Other */
-.codehilite .py { color: #f8f8f2 } /* Name.Property */
-.codehilite .nt { color: #ff4689 } /* Name.Tag */
-.codehilite .nv { color: #f8f8f2 } /* Name.Variable */
-.codehilite .ow { color: #ff4689 } /* Operator.Word */
-.codehilite .pm { color: #f8f8f2 } /* Punctuation.Marker */
-.codehilite .w { color: #f8f8f2 } /* Text.Whitespace */
-.codehilite .mb { color: #ae81ff } /* Literal.Number.Bin */
-.codehilite .mf { color: #ae81ff } /* Literal.Number.Float */
-.codehilite .mh { color: #ae81ff } /* Literal.Number.Hex */
-.codehilite .mi { color: #ae81ff } /* Literal.Number.Integer */
-.codehilite .mo { color: #ae81ff } /* Literal.Number.Oct */
-.codehilite .sa { color: #e6db74 } /* Literal.String.Affix */
-.codehilite .sb { color: #e6db74 } /* Literal.String.Backtick */
-.codehilite .sc { color: #e6db74 } /* Literal.String.Char */
-.codehilite .dl { color: #e6db74 } /* Literal.String.Delimiter */
-.codehilite .sd { color: #e6db74 } /* Literal.String.Doc */
-.codehilite .s2 { color: #e6db74 } /* Literal.String.Double */
-.codehilite .se { color: #ae81ff } /* Literal.String.Escape */
-.codehilite .sh { color: #e6db74 } /* Literal.String.Heredoc */
-.codehilite .si { color: #e6db74 } /* Literal.String.Interpol */
-.codehilite .sx { color: #e6db74 } /* Literal.String.Other */
-.codehilite .sr { color: #e6db74 } /* Literal.String.Regex */
-.codehilite .s1 { color: #e6db74 } /* Literal.String.Single */
-.codehilite .ss { color: #e6db74 } /* Literal.String.Symbol */
-.codehilite .bp { color: #f8f8f2 } /* Name.Builtin.Pseudo */
-.codehilite .fm { color: #a6e22e } /* Name.Function.Magic */
-.codehilite .vc { color: #f8f8f2 } /* Name.Variable.Class */
-.codehilite .vg { color: #f8f8f2 } /* Name.Variable.Global */
-.codehilite .vi { color: #f8f8f2 } /* Name.Variable.Instance */
-.codehilite .vm { color: #f8f8f2 } /* Name.Variable.Magic */
-.codehilite .il { color: #ae81ff } /* Literal.Number.Integer.Long */
+.codehilite .c { color: #9a9a9a } /* Comment */
+.codehilite .err { color: #e06c75; background-color: #1e0010 } /* Error */
+.codehilite .k { color: #c678dd } /* Keyword */
+.codehilite .l { color: #d19a66 } /* Literal */
+.codehilite .n { color: #e5c07b } /* Name */
+.codehilite .o { color: #56b6c2 } /* Operator */
+.codehilite .p { color: #abb2bf } /* Punctuation */
+.codehilite .cm { color: #9a9a9a }
+.codehilite .c1 { color: #9a9a9a }
+.codehilite .kd { color: #c678dd }
+.codehilite .s { color: #98c379 } /* Literal.String */
+.codehilite .s2 { color: #98c379 }
+.codehilite .mi { color: #d19a66 }
+.codehilite .nf { color: #61afef } /* Name.Function */
+.codehilite .nc { color: #e5c07b }
+.codehilite .nt { color: #e06c75 }
+.codehilite .na { color: #d19a66 }
+.codehilite .nv { color: #e5c07b }
+.codehilite .nb { color: #e5c07b }
+.codehilite .ow { color: #56b6c2 }
 pre { line-height: 1.6; }

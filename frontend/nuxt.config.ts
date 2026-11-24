@@ -3,13 +3,19 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxtjs/tailwindcss'],
-  css: ['~/assets/css/main.css'],
+  // 自托管字体（编辑档案风：Fraunces 衬线标题 / Manrope 正文 / JetBrains Mono 数字）
+  css: [
+    '@fontsource-variable/fraunces',
+    '@fontsource-variable/manrope',
+    '@fontsource/jetbrains-mono',
+    '~/assets/css/main.css'
+  ],
   app: {
     head: {
       title: 'AI Knowledge Hub — 探索人工智能的世界',
       meta: [
         { name: 'description', content: 'AI 科普知识与 GitHub 每周技术动态' },
-        { name: 'theme-color', content: '#0f172a' }
+        { name: 'theme-color', content: '#f3ede1' }
       ]
     }
   },

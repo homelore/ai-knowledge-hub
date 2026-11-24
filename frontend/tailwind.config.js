@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+// 编辑档案风（Editorial Archive）设计令牌
+// 暖白纸感底 + 墨黑文字 + 单一焦赭强调色；衬线标题 / 无衬线正文 / 等宽数字
 export default {
   content: [
     './components/**/*.{vue,js,ts}',
@@ -9,65 +11,71 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 主背景
+        // 纸感背景层次
         bg: {
-          DEFAULT: '#0f172a',
-          light: '#1e293b',
-          card: 'rgba(30, 41, 59, 0.6)',
-          soft: 'rgba(15, 23, 42, 0.85)'
+          DEFAULT: '#f3ede1',   // 主底：暖奶纸
+          light: '#faf6ee',     // 卡片/区块：更亮的纸
+          card: '#fbf8f2',      // 卡片内底
+          soft: 'rgba(243, 237, 225, 0.85)'
         },
-        // 文字色
+        // 墨色文字层次
         text: {
-          primary: '#e2e8f0',
-          secondary: '#94a3b8',
-          muted: '#64748b'
+          primary: '#1c1917',   // 主墨
+          secondary: '#4b463f', // 次墨
+          muted: '#8a8478'      // 淡墨
         },
-        // 点缀三色
+        // 主强调色：焦赭（burnt sienna）—— 全站唯一跳跃色
         accent: {
-          purple: '#a78bfa',
-          blue: '#60a5fa',
-          green: '#34d399',
-          gold: '#fbbf24',
-          pink: '#f472b6'
+          DEFAULT: '#b8420f',
+          sienna: '#b8420f',
+          soft: 'rgba(184, 66, 15, 0.10)',
+          // 次级点缀：统一调为低饱和大地色，保证整体协调（仍沿用旧类名避免断链）
+          blue: '#2b4a7a',
+          green: '#2f6b4f',
+          purple: '#6d3b5c',
+          gold: '#a8761a',
+          pink: '#9c4a55',
+          red: '#9c2a2a'
         },
-        // 主题色（与 topics 表对应）
+        // 主题色（编辑档案风：低饱和印刷色）
         topic: {
-          llm: '#a78bfa',
-          rag: '#34d399',
-          agent: '#60a5fa',
-          transformer: '#fbbf24',
-          diffusion: '#f472b6',
-          mlops: '#c084fc'
+          llm: '#9c3a12',
+          rag: '#2d6a4f',
+          agent: '#1d4e89',
+          transformer: '#a8761a',
+          diffusion: '#7c3a5c',
+          mlops: '#5c5c5c'
         }
       },
       fontFamily: {
-        sans: [
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"Segoe UI"',
-          '"PingFang SC"',
-          '"Hiragino Sans GB"',
-          '"Microsoft YaHei"',
-          '"Helvetica Neue"',
-          'Helvetica',
-          'Arial',
-          'sans-serif'
-        ],
-        mono: ['"JetBrains Mono"', 'Menlo', 'Monaco', '"Courier New"', 'monospace']
+        // 标题：Fraunces（拉丁）+ 思源宋体回退，形成一致衬线感
+        serif: ['Fraunces', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'serif'],
+        // 正文：Manrope（拉丁）+ 中文字体回退
+        sans: ['Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        // 数字/代码：JetBrains Mono
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
       },
       borderRadius: {
-        card: '14px',
-        chip: '20px'
+        card: '4px',     // 编辑风格：小圆角，接近直角
+        chip: '2px'
       },
       boxShadow: {
-        glow: '0 0 40px rgba(167, 139, 250, 0.15)',
-        glowBlue: '0 0 40px rgba(96, 165, 250, 0.15)',
-        glowGreen: '0 0 40px rgba(52, 211, 153, 0.15)'
+        // 纸页阴影：柔和、暖调，无霓虹辉光
+        card: '0 1px 2px rgba(28,25,23,0.04), 0 8px 24px -12px rgba(28,25,23,0.18)',
+        cardHover: '0 2px 4px rgba(28,25,23,0.06), 0 18px 40px -16px rgba(28,25,23,0.28)',
+        // 保留旧类名映射到纸感阴影，避免断链
+        glow: '0 12px 32px -12px rgba(184,66,15,0.35)',
+        glowBlue: '0 12px 32px -12px rgba(43,74,122,0.30)',
+        glowGreen: '0 12px 32px -12px rgba(47,107,79,0.30)'
       },
       backgroundImage: {
-        'gradient-text': 'linear-gradient(135deg, #a78bfa 0%, #60a5fa 50%, #34d399 100%)',
-        'gradient-card': 'linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(52, 211, 153, 0.05) 100%)',
-        'gradient-hero': 'radial-gradient(ellipse at top, rgba(99, 102, 241, 0.15) 0%, rgba(52, 211, 153, 0.05) 40%, transparent 70%)'
+        // 旧的渐变类重定义为纸感纯色/极淡纹理，保留类名不报错
+        'gradient-text': 'linear-gradient(135deg, #1c1917 0%, #1c1917 100%)',
+        'gradient-card': 'linear-gradient(180deg, #fbf8f2 0%, #faf6ee 100%)',
+        'gradient-hero': 'radial-gradient(ellipse at top, rgba(184,66,15,0.06) 0%, transparent 60%)'
+      },
+      letterSpacing: {
+        widest2: '0.18em'
       }
     }
   },
