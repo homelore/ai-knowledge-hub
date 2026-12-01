@@ -79,9 +79,13 @@ const { formatReadTime, formatDateFull, difficultyLabel, difficultyColor } = use
 const route = useRoute()
 const slug = computed(() => route.params.slug as string)
 
-const article = ref<any>(null)
-const loading = ref(true)
-const relatedArticles = ref<any[]>([])
+// 服务端预取正文，SSR 输出即可被抓取
+const { data: article, pending: loading } = await useAsyncData(
+  () => `article-${slug.value}`,
+  () => fetchArticle(slug.value)
+)
+
+const relatedArticles = computed(() => article.value?.related || [])
 
 const tagLabels: Record<string, string> = {
   llm: 'LLM',
@@ -98,17 +102,6 @@ const renderedContent = computed(() => {
   if (!article.value) return ''
   // 后端已渲染为 HTML，直接使用
   return article.value.content || ''
-})
-
-onMounted(async () => {
-  try {
-    const articleData = await fetchArticle(slug.value)
-    article.value = articleData
-    // 文章详情接口已返回 related 字段
-    relatedArticles.value = articleData?.related || []
-  } finally {
-    loading.value = false
-  }
 })
 </script>
 

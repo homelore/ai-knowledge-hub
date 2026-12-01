@@ -173,50 +173,46 @@ import ArticleCard from '~/components/ArticleCard.vue'
 
 const { fetchRepos, fetchTopics, fetchArticles, fetchStats } = useApi()
 
-// Hero 统计
-const heroStats = ref([
-  { value: '...', label: '收录仓库' },
-  { value: '...', label: 'AI 主题' },
-  { value: '...', label: '科普文章' },
-  { value: '...', label: '本周新增' }
-])
-
-// 本周热门
-const loading = ref(true)
-const topRepos = ref<any[]>([])
-
-// 主题
-const topicsLoading = ref(true)
-const topics = ref<any[]>([])
-
-// 入门文章
-const articlesLoading = ref(true)
-const beginnerArticles = ref<any[]>([])
-
-// 加载数据
-onMounted(async () => {
-  try {
-    const [reposResult, topicsResult, articlesResult, statsResult] = await Promise.all([
-      fetchRepos({ sort: 'weekly_gain', limit: 6 }),
-      fetchTopics(),
-      fetchArticles({ difficulty: 'beginner', limit: 3 }),
-      fetchStats()
-    ])
-
-    topRepos.value = reposResult.items
-    topics.value = topicsResult
-    beginnerArticles.value = articlesResult
-
-    heroStats.value = [
-      { value: statsResult.total_repos.toString(), label: '收录仓库' },
-      { value: statsResult.total_topics.toString(), label: 'AI 主题' },
-      { value: statsResult.total_articles.toString(), label: '科普文章' },
-      { value: `+${statsResult.weekly_new_repos}`, label: '本周新增' }
-    ]
-  } finally {
-    loading.value = false
-    topicsLoading.value = false
-    articlesLoading.value = false
+// 服务端预取：SSR 输出的 HTML 直接带数据，SEO 可抓取
+const { data, pending } = await useAsyncData('home-overview', async () => {
+  const [reposResult, topicsResult, articlesResult, statsResult] = await Promise.all([
+    fetchRepos({ sort: 'weekly_gain', limit: 6 }),
+    fetchTopics(),
+    fetchArticles({ difficulty: 'beginner', limit: 3 }),
+    fetchStats()
+  ])
+  return {
+    topRepos: reposResult.items,
+    topics: topicsResult,
+    beginnerArticles: articlesResult,
+    stats: statsResult
   }
+})
+
+const loading = computed(() => pending.value)
+const topicsLoading = computed(() => pending.value)
+const articlesLoading = computed(() => pending.value)
+
+const topRepos = computed(() => data.value?.topRepos ?? [])
+const topics = computed(() => data.value?.topics ?? [])
+const beginnerArticles = computed(() => data.value?.beginnerArticles ?? [])
+
+// Hero 统计
+const heroStats = computed(() => {
+  const stats = data.value?.stats
+  if (!stats) {
+    return [
+      { value: '...', label: '收录仓库' },
+      { value: '...', label: 'AI 主题' },
+      { value: '...', label: '科普文章' },
+      { value: '...', label: '本周新增' }
+    ]
+  }
+  return [
+    { value: stats.total_repos.toString(), label: '收录仓库' },
+    { value: stats.total_topics.toString(), label: 'AI 主题' },
+    { value: stats.total_articles.toString(), label: '科普文章' },
+    { value: `+${stats.weekly_new_repos}`, label: '本周新增' }
+  ]
 })
 </script>

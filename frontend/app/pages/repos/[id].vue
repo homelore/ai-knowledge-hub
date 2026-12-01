@@ -166,11 +166,25 @@ const { formatNumber, formatDate } = useFormat()
 const route = useRoute()
 const repoId = computed(() => Number(route.params.id))
 
-const repo = ref<any>(null)
-const loading = ref(true)
-const releases = ref<any[]>([])
-const releasesLoading = ref(true)
-const starHistory = ref<any[]>([])
+// 服务端预取：仓库详情 + Release + Star 历史
+const { data, pending } = await useAsyncData(
+  () => `repo-detail-${repoId.value}`,
+  async () => {
+    const [repoData, releasesData, historyData] = await Promise.all([
+      fetchRepo(repoId.value),
+      fetchRepoReleases(repoId.value),
+      fetchRepoStarHistory(repoId.value)
+    ])
+    return { repo: repoData, releases: releasesData, starHistory: historyData }
+  }
+)
+
+const loading = computed(() => pending.value)
+const releasesLoading = computed(() => pending.value)
+
+const repo = computed(() => data.value?.repo ?? null)
+const releases = computed(() => data.value?.releases ?? [])
+const starHistory = computed(() => data.value?.starHistory ?? [])
 
 const topicNames: Record<string, string> = {
   llm: 'LLM',
@@ -212,22 +226,6 @@ const areaPath = computed(() => {
   const points = chartPoints.value
   const lastX = points[points.length - 1].x
   return `${linePath.value} L ${lastX} 150 L 0 150 Z`
-})
-
-onMounted(async () => {
-  try {
-    const [repoData, releasesData, historyData] = await Promise.all([
-      fetchRepo(repoId.value),
-      fetchRepoReleases(repoId.value),
-      fetchRepoStarHistory(repoId.value)
-    ])
-    repo.value = repoData
-    releases.value = releasesData
-    starHistory.value = historyData
-  } finally {
-    loading.value = false
-    releasesLoading.value = false
-  }
 })
 </script>
 

@@ -103,12 +103,32 @@ const { fetchTopic, fetchTopicRepos, fetchTopics, fetchArticles } = useApi()
 const route = useRoute()
 const topicName = computed(() => route.params.topic as string)
 
-const topic = ref<any>(null)
-const loading = ref(true)
-const topicRepos = ref<any[]>([])
-const reposLoading = ref(true)
-const allTopics = ref<any[]>([])
-const relatedArticles = ref<any[]>([])
+// 服务端预取：主题信息 + 仓库 + 相关文章
+const { data, pending } = await useAsyncData(
+  () => `topic-page-${topicName.value}`,
+  async () => {
+    const [topicData, reposData, topicsData, articlesData] = await Promise.all([
+      fetchTopic(topicName.value),
+      fetchTopicRepos(topicName.value),
+      fetchTopics(),
+      fetchArticles({ tag: topicName.value, limit: 3 })
+    ])
+    return {
+      topic: topicData,
+      repos: reposData,
+      topics: topicsData,
+      articles: articlesData
+    }
+  }
+)
+
+const loading = computed(() => pending.value)
+const reposLoading = computed(() => pending.value)
+
+const topic = computed(() => data.value?.topic ?? null)
+const topicRepos = computed(() => data.value?.repos ?? [])
+const allTopics = computed(() => data.value?.topics ?? [])
+const relatedArticles = computed(() => data.value?.articles ?? [])
 
 // 编辑档案风：覆盖后端亮色，统一用低饱和印刷色
 const earthyColors: Record<string, string> = {
@@ -124,23 +144,5 @@ const topicColor = computed(() => colorFor(topicName.value))
 
 const relatedTopics = computed(() => {
   return allTopics.value.filter(t => t.name !== topicName.value).slice(0, 5)
-})
-
-onMounted(async () => {
-  try {
-    const [topicData, reposData, topicsData, articlesData] = await Promise.all([
-      fetchTopic(topicName.value),
-      fetchTopicRepos(topicName.value),
-      fetchTopics(),
-      fetchArticles({ tag: topicName.value, limit: 3 })
-    ])
-    topic.value = topicData
-    topicRepos.value = reposData
-    allTopics.value = topicsData
-    relatedArticles.value = articlesData
-  } finally {
-    loading.value = false
-    reposLoading.value = false
-  }
 })
 </script>

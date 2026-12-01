@@ -100,64 +100,68 @@ import RepoCard from '~/components/RepoCard.vue'
 const { fetchRepos, fetchTopics, fetchLastFetchLog } = useApi()
 const { formatDate } = useFormat()
 
-const repos = ref<any[]>([])
-const loading = ref(true)
-const total = ref(0)
-const page = ref(1)
-const hasMore = ref(true)
-const sortBy = ref('weekly_gain')
+const sortBy = ref<'stars' | 'weekly_gain' | 'updated'>('weekly_gain')
 const selectedTopics = ref<string[]>([])
-const allTopics = ref<any[]>([])
-const lastFetch = ref<any>(null)
 
-const loadRepos = async (reset = false) => {
-  if (reset) {
-    page.value = 1
-    repos.value = []
-    hasMore.value = true
-  }
-
-  loading.value = true
-  try {
-    const result = await fetchRepos({
-      page: page.value,
-      limit: 9,
-      sort: sortBy.value as any,
-      topic: selectedTopics.value[0] || undefined
-    })
-    repos.value = reset ? result.items : [...repos.value, ...result.items]
-    total.value = result.total
-    hasMore.value = result.has_more
-  } finally {
-    loading.value = false
-  }
-}
-
-const loadMore = () => {
-  page.value++
-  loadRepos()
-}
-
-const toggleTopic = (name: string) => {
-  const idx = selectedTopics.value.indexOf(name)
-  if (idx > -1) {
-    selectedTopics.value.splice(idx, 1)
-  } else {
-    selectedTopics.value = [name] // 单选模式，简化实现
-  }
-  loadRepos(true)
-}
-
-// 监听排序变化
-watch(sortBy, () => loadRepos(true))
-
-onMounted(async () => {
+// 主题列表与最近更新日志：服务端预取
+const { data: meta } = await useAsyncData('repos-meta', async () => {
   const [topicsResult, fetchLogResult] = await Promise.all([
     fetchTopics(),
     fetchLastFetchLog()
   ])
-  allTopics.value = topicsResult
-  lastFetch.value = fetchLogResult
-  loadRepos(true)
+  return { topics: topicsResult, lastFetch: fetchLogResult }
 })
+
+const allTopics = computed(() => meta.value?.topics ?? [])
+const lastFetch = computed(() => meta.value?.lastFetch ?? null)
+
+// 列表第一页：筛选条件变化时重新请求
+const { data: firstPage, pending } = await useAsyncData(
+  () => `repos-list-${sortBy.value}-${selectedTopics.value[0] || 'all'}`,
+  () => fetchRepos({
+    page: 1,
+    limit: 9,
+    sort: sortBy.value,
+    topic: selectedTopics.value[0] || undefined
+  })
+)
+
+// 加载更多追加的数据（仅客户端交互使用）
+const extraRepos = ref<any[]>([])
+const pagesLoaded = ref(1)
+const loadingMore = ref(false)
+
+const repos = computed(() => [...(firstPage.value?.items ?? []), ...extraRepos.value])
+const total = computed(() => firstPage.value?.total ?? 0)
+const hasMore = computed(() => pagesLoaded.value * 9 < total.value)
+const loading = computed(() => pending.value)
+
+// 筛选条件变化 → 重置分页
+watch([sortBy, selectedTopics], () => {
+  extraRepos.value = []
+  pagesLoaded.value = 1
+})
+
+const loadMore = async () => {
+  if (loadingMore.value) return
+  loadingMore.value = true
+  try {
+    const next = pagesLoaded.value + 1
+    const result = await fetchRepos({
+      page: next,
+      limit: 9,
+      sort: sortBy.value,
+      topic: selectedTopics.value[0] || undefined
+    })
+    extraRepos.value = [...extraRepos.value, ...result.items]
+    pagesLoaded.value = next
+  } finally {
+    loadingMore.value = false
+  }
+}
+
+// 单选模式，简化实现
+const toggleTopic = (name: string) => {
+  selectedTopics.value = selectedTopics.value.includes(name) ? [] : [name]
+}
 </script>

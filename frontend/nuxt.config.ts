@@ -30,6 +30,9 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
+    // SSR 期间服务端没有同源代理，需要直连后端内部地址
+    // Docker 中通过 NUXT_API_INTERNAL_BASE=http://backend:8000 覆盖
+    apiInternalBase: 'http://localhost:8000',
     public: {
       apiBase: ''  // 开发环境走 proxy，生产环境通过 NUXT_PUBLIC_API_BASE 设置
     }

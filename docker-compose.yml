@@ -23,6 +23,9 @@ services:
       dockerfile: Dockerfile
     container_name: ai-hub-frontend
     restart: unless-stopped
+    environment:
+      # SSR 期间服务端直连后端容器，不能走 localhost
+      - NUXT_API_INTERNAL_BASE=http://backend:8000
     depends_on:
       - backend
     networks:

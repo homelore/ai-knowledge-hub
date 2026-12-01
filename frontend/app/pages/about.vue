@@ -91,12 +91,26 @@
 <script setup lang="ts">
 const { fetchStats } = useApi()
 
-const statsList = ref([
-  { value: '...', label: '收录仓库' },
-  { value: '...', label: 'AI 主题' },
-  { value: '...', label: '科普文章' },
-  { value: '...', label: '本周新增' }
-])
+// 服务端预取统计数据
+const { data: stats } = await useAsyncData('about-stats', () => fetchStats())
+
+const statsList = computed(() => {
+  const s = stats.value
+  if (!s) {
+    return [
+      { value: '...', label: '收录仓库' },
+      { value: '...', label: 'AI 主题' },
+      { value: '...', label: '科普文章' },
+      { value: '...', label: '本周新增' }
+    ]
+  }
+  return [
+    { value: s.total_repos.toString(), label: '收录仓库' },
+    { value: s.total_topics.toString(), label: 'AI 主题' },
+    { value: s.total_articles.toString(), label: '科普文章' },
+    { value: `+${s.weekly_new_repos}`, label: '本周新增' }
+  ]
+})
 
 const updateSteps = [
   { title: '定时触发', desc: '每周一 09:00（北京时间），Agent 自动启动拉取任务' },
@@ -116,14 +130,4 @@ const techStack = [
   { name: 'SQLite', desc: '数据存储', icon: '🗄️', color: '#003b57' },
   { name: 'GitHub API', desc: '数据来源', icon: '🐙', color: '#333333' }
 ]
-
-onMounted(async () => {
-  const stats = await fetchStats()
-  statsList.value = [
-    { value: stats.total_repos.toString(), label: '收录仓库' },
-    { value: stats.total_topics.toString(), label: 'AI 主题' },
-    { value: stats.total_articles.toString(), label: '科普文章' },
-    { value: `+${stats.weekly_new_repos}`, label: '本周新增' }
-  ]
-})
 </script>
