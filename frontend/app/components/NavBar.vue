@@ -1,36 +1,46 @@
 <template>
-  <header class="sticky top-0 z-50 backdrop-blur-md bg-bg-soft border-b hairline">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-      <!-- Logo / 刊名 -->
-      <NuxtLink to="/" class="flex items-baseline gap-2 group">
-        <span class="display text-2xl leading-none">AI</span>
-        <span class="text-text-primary text-[15px] tracking-wide hidden sm:inline group-hover:text-accent-sienna transition-colors">
+  <header class="sticky top-0 z-50 bg-bg-soft border-b hairline">
+    <div class="max-w-[1240px] mx-auto px-6 md:px-8 h-[60px] flex items-center gap-8">
+      <!-- Logo -->
+      <NuxtLink to="/" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-[19px] h-[19px] border-[1.5px] border-text-primary rounded-[5px] grid place-items-center text-[9.5px] font-bold leading-none">
+          AI
+        </span>
+        <span class="text-text-primary text-[15px] font-bold tracking-[-0.01em] hidden sm:inline">
           Knowledge Hub
         </span>
       </NuxtLink>
 
       <!-- 桌面导航 -->
-      <nav class="hidden md:flex items-center gap-7">
+      <nav class="hidden md:flex items-center gap-1">
         <NuxtLink
-          v-for="item in navItems"
+          v-for="item in desktopItems"
           :key="item.to"
           :to="item.to"
-          class="link-underline text-sm transition-colors"
-          :class="isActive(item.to) ? 'text-accent-sienna' : 'text-text-secondary hover:text-text-primary'"
+          class="px-3 py-1.5 rounded-md text-[13.5px] transition-colors"
+          :class="isActive(item.to) ? 'bg-[#eef0f3] text-text-primary font-semibold' : 'text-text-secondary hover:text-text-primary'"
         >
           {{ item.label }}
         </NuxtLink>
       </nav>
 
+      <!-- 推荐：全站唯一强调按钮 -->
+      <NuxtLink
+        to="/recommend"
+        class="hidden md:inline-flex items-center gap-1.5 ml-auto px-3 py-1.5 rounded-btn bg-accent text-white text-[12.5px] font-medium hover:bg-[#1b46b0] transition-colors"
+      >
+        帮我选项目
+      </NuxtLink>
+
       <!-- 右侧：周编号 -->
-      <div class="hidden sm:flex items-center gap-2">
-        <span class="font-mono text-[10px] tracking-widest2 uppercase text-text-muted">
-          {{ currentWeek }}
+      <div class="hidden sm:flex items-center gap-2 ml-auto md:ml-4">
+        <span class="font-mono text-[12px] text-text-muted">
+          第 {{ currentWeek }} 周
         </span>
       </div>
 
       <!-- 移动端菜单按钮 -->
-      <button class="md:hidden text-text-primary p-2" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="菜单">
+      <button class="md:hidden text-text-primary p-2 ml-auto" @click="mobileMenuOpen = !mobileMenuOpen" aria-label="菜单">
         <svg v-if="!mobileMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
@@ -42,13 +52,15 @@
 
     <!-- 移动端菜单 -->
     <div v-if="mobileMenuOpen" class="md:hidden border-t hairline bg-bg-light">
-      <nav class="px-6 py-3 flex flex-col">
+      <nav class="px-6 py-2 flex flex-col">
         <NuxtLink
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="text-sm py-3 border-b hairline last:border-0 transition-colors"
-          :class="isActive(item.to) ? 'text-accent-sienna' : 'text-text-secondary'"
+          class="text-[13.5px] py-3 border-b hairline last:border-0"
+          :class="item.to === '/recommend'
+            ? 'text-accent font-semibold'
+            : (isActive(item.to) ? 'text-text-primary font-semibold' : 'text-text-secondary')"
           @click="mobileMenuOpen = false"
         >
           {{ item.label }}
@@ -64,15 +76,19 @@ const mobileMenuOpen = ref(false)
 
 const navItems = [
   { to: '/', label: '首页' },
-  { to: '/repos', label: '仓库动态' },
-  { to: '/recommend', label: '项目推荐' },
-  { to: '/topics/llm', label: '主题分类' },
-  { to: '/articles/llm-explained', label: '科普文章' },
+  { to: '/repos', label: '仓库' },
+  { to: '/recommend', label: '推荐' },
+  { to: '/topics/llm', label: '主题' },
+  { to: '/articles', label: '文章' },
   { to: '/about', label: '关于' }
 ]
 
+// 桌面端把"推荐"单独提成按钮，不再占 tab 位
+const desktopItems = computed(() => navItems.filter(item => item.to !== '/recommend'))
+
 const isActive = (to: string) => {
   if (to === '/') return route.path === '/'
+  if (to === '/topics/llm') return route.path.startsWith('/topics')
   return route.path.startsWith(to.split('[')[0])
 }
 
@@ -81,6 +97,6 @@ const currentWeek = computed(() => {
   const start = new Date(now.getFullYear(), 0, 1)
   const diff = now.getTime() - start.getTime()
   const oneWeek = 1000 * 60 * 60 * 24 * 7
-  return 'Week ' + Math.ceil(diff / oneWeek).toString().padStart(2, '0')
+  return Math.ceil(diff / oneWeek).toString().padStart(2, '0')
 })
 </script>

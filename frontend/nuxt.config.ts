@@ -12,10 +12,10 @@ export default defineNuxtConfig({
   ],
   app: {
     head: {
-      title: 'AI Knowledge Hub — 探索人工智能的世界',
+      title: 'AI Knowledge Hub — AI 开源项目与技术文章',
       meta: [
-        { name: 'description', content: 'AI 科普知识与 GitHub 每周技术动态' },
-        { name: 'theme-color', content: '#f3ede1' }
+        { name: 'description', content: '收录 GitHub 上的 AI 开源项目与入门文章，按主题和难度归档，附可运行代码示例。' },
+        { name: 'theme-color', content: '#f6f7f8' }
       ]
     }
   },
