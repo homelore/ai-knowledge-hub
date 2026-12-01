@@ -1,80 +1,84 @@
 <template>
-  <div class="py-12 md:py-16">
-    <div class="max-w-3xl mx-auto px-6">
+  <div class="max-w-[1240px] mx-auto px-6 md:px-8 pt-6 pb-16">
+    <div class="max-w-[760px] mx-auto">
       <!-- 返回 -->
-      <NuxtLink to="/" class="inline-flex items-center gap-1 text-text-muted text-sm hover:text-accent-sienna transition-colors mb-6">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      <NuxtLink to="/articles" class="inline-flex items-center gap-1.5 text-[12.5px] text-text-muted hover:text-text-primary transition-colors mb-7">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/>
         </svg>
-        返回首页
+        文章
       </NuxtLink>
 
       <div v-if="loading" class="animate-pulse">
-        <div class="h-10 bg-text-muted/15 rounded w-4/5 mb-4"></div>
-        <div class="h-5 bg-text-muted/10 rounded w-1/3 mb-8"></div>
+        <div class="h-8 bg-line rounded w-4/5 mb-4"></div>
+        <div class="h-4 bg-line-soft rounded w-1/3 mb-8"></div>
         <div class="space-y-3">
-          <div class="h-4 bg-text-muted/10 rounded w-full"></div>
-          <div class="h-4 bg-text-muted/10 rounded w-full"></div>
-          <div class="h-4 bg-text-muted/10 rounded w-5/6"></div>
+          <div class="h-3.5 bg-line-soft rounded w-full"></div>
+          <div class="h-3.5 bg-line-soft rounded w-full"></div>
+          <div class="h-3.5 bg-line-soft rounded w-5/6"></div>
         </div>
       </div>
 
-      <article v-else-if="article" class="article-content">
-        <!-- 文章头部 -->
-        <header class="mb-10">
-          <div class="flex items-center gap-3 mb-4">
-            <span :class="['chip', difficultyColor(article.difficulty)]">
-              {{ difficultyLabel(article.difficulty) }}
-            </span>
-            <span class="text-text-muted text-sm tnum">{{ formatReadTime(article.read_time) }}</span>
-            <span class="text-text-muted text-sm">·</span>
-            <span class="text-text-muted text-sm">{{ formatDateFull(article.created_at) }}</span>
+      <article v-else-if="article">
+        <!-- 头部 -->
+        <header class="pb-6 mb-8 border-b hairline">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11.5px] text-text-muted mb-3">
+            <span>{{ difficultyLabel(article.difficulty) }}</span>
+            <span>·</span>
+            <span>{{ formatReadTime(article.read_time) }}</span>
+            <span>·</span>
+            <span>{{ formatDateFull(article.created_at) }}</span>
           </div>
 
-          <h1 class="display text-3xl md:text-4xl text-text-primary leading-tight mb-4">
+          <h1 class="display text-[30px] md:text-[38px] leading-[1.15] text-text-primary mb-4">
             {{ article.title }}
           </h1>
 
-          <p class="text-text-secondary text-lg leading-relaxed">
-            {{ article.summary }}
-          </p>
+          <p class="text-[15px] leading-relaxed text-text-secondary">{{ article.summary }}</p>
 
-          <!-- 标签 -->
-          <div class="flex flex-wrap gap-2 mt-6 pt-6 border-t hairline">
-            <TopicBadge v-for="tag in article.tags" :key="tag" :name="tag">
+          <div v-if="article.tags?.length" class="flex flex-wrap gap-2 mt-5">
+            <span
+              v-for="tag in article.tags"
+              :key="tag"
+              class="text-[11.5px] text-text-muted border border-line rounded-chip px-1.5 py-0.5"
+            >
               {{ tagLabel(tag) }}
-            </TopicBadge>
+            </span>
           </div>
         </header>
 
-        <!-- 正文 -->
-        <div
-          class="prose max-w-none"
-          v-html="renderedContent"
-        ></div>
+        <!-- 正文（后端已渲染 HTML） -->
+        <div class="prose max-w-none" v-html="renderedContent"></div>
 
         <!-- 相关文章 -->
-        <div v-if="relatedArticles.length > 0" class="mt-16 pt-8 border-t hairline">
-          <h3 class="display text-lg text-text-primary mb-4">相关文章</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ArticleCard v-for="a in relatedArticles" :key="a.id" :article="a" />
-          </div>
+        <div v-if="relatedArticles.length" class="mt-14 pt-7 border-t hairline">
+          <h2 class="text-[14px] font-bold text-text-primary mb-3">相关文章</h2>
+          <ul class="divide-y divide-line-soft">
+            <li v-for="a in relatedArticles" :key="a.id" class="py-3">
+              <NuxtLink :to="`/articles/${a.slug}`" class="block group">
+                <div class="text-[14px] font-semibold text-text-primary group-hover:text-accent">
+                  {{ a.title }}
+                </div>
+                <div class="font-mono text-[11.5px] text-text-muted mt-1">
+                  {{ difficultyLabel(a.difficulty) }} · {{ a.read_time }} min
+                </div>
+              </NuxtLink>
+            </li>
+          </ul>
         </div>
       </article>
 
-      <div v-else class="text-center py-16">
-        <p class="text-text-secondary">文章不存在</p>
+      <div v-else class="py-16">
+        <p class="text-[13px] text-text-secondary mb-3">文章不存在或已下线</p>
+        <NuxtLink to="/articles" class="text-[13px] text-accent">返回文章列表</NuxtLink>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import TopicBadge from '~/components/TopicBadge.vue'
-import ArticleCard from '~/components/ArticleCard.vue'
-
 const { fetchArticle } = useApi()
-const { formatReadTime, formatDateFull, difficultyLabel, difficultyColor } = useFormat()
+const { formatReadTime, formatDateFull, difficultyLabel } = useFormat()
 
 const route = useRoute()
 const slug = computed(() => route.params.slug as string)
@@ -98,58 +102,54 @@ const tagLabels: Record<string, string> = {
 
 const tagLabel = (tag: string) => tagLabels[tag] || tag
 
-const renderedContent = computed(() => {
-  if (!article.value) return ''
-  // 后端已渲染为 HTML，直接使用
-  return article.value.content || ''
-})
+const renderedContent = computed(() => article.value?.content || '')
 </script>
 
 <style scoped>
-/* 文章正文样式（编辑档案风 · 浅色纸底） */
-.prose :deep(h1) {
-  @apply text-2xl font-semibold text-text-primary mt-10 mb-4;
-}
+/* 正文排版：正文墨色、行高放松、标题不动用衬线 */
 .prose :deep(h2) {
-  @apply text-xl font-semibold text-text-primary mt-8 mb-3;
+  @apply text-[20px] font-bold text-text-primary mt-10 mb-3;
+  letter-spacing: -0.02em;
 }
 .prose :deep(h3) {
-  @apply text-lg font-medium text-text-primary mt-6 mb-2;
+  @apply text-[16px] font-bold text-text-primary mt-7 mb-2;
+  letter-spacing: -0.01em;
 }
 .prose :deep(p) {
-  @apply text-text-secondary leading-relaxed my-4;
+  @apply text-[15px] text-text-secondary my-4;
+  line-height: 1.85;
 }
 .prose :deep(ul) {
-  @apply text-text-secondary leading-relaxed my-4 pl-6 list-disc;
+  @apply text-[15px] text-text-secondary my-4 pl-5 list-disc;
+  line-height: 1.85;
 }
 .prose :deep(ol) {
-  @apply text-text-secondary leading-relaxed my-4 pl-6 list-decimal;
+  @apply text-[15px] text-text-secondary my-4 pl-5 list-decimal;
+  line-height: 1.85;
 }
 .prose :deep(li) {
-  @apply my-2;
+  @apply my-1.5;
 }
 .prose :deep(strong) {
   @apply text-text-primary font-semibold;
 }
 .prose :deep(a) {
-  @apply text-accent-blue underline underline-offset-2;
+  @apply text-accent underline underline-offset-2 decoration-accent/30;
 }
 .prose :deep(a:hover) {
-  @apply text-accent-sienna;
+  @apply decoration-accent;
 }
 .prose :deep(blockquote) {
-  @apply border-l-4 pl-4 my-4 text-text-secondary italic;
-  border-color: rgba(109, 59, 92, 0.4);
+  @apply my-5 pl-4 pr-2 py-0.5 text-text-secondary;
+  border-left: 2px solid var(--hairline);
 }
-/* 行内 code：浅色底 + 墨绿文字 */
 .prose :deep(code) {
-  @apply px-1.5 py-0.5 rounded text-sm font-mono;
-  background: rgba(28, 25, 23, 0.06);
-  color: #2f6b4f;
+  @apply px-1 py-0.5 rounded text-[13px] font-mono;
+  background: #f1f3f5;
+  color: var(--ink);
 }
-/* 代码块：透明，让外层 .codehilite（暗色）透出，形成纸底对比 */
 .prose :deep(pre) {
-  @apply my-6 overflow-x-auto;
+  @apply my-5 overflow-x-auto;
   background: transparent;
   border: none;
   padding: 0;
@@ -161,17 +161,18 @@ const renderedContent = computed(() => {
 }
 .prose :deep(hr) {
   @apply my-8;
-  border-color: rgba(28, 25, 23, 0.12);
+  border-color: var(--hairline);
 }
 .prose :deep(table) {
-  @apply w-full my-6 border-collapse;
+  @apply w-full my-5 border-collapse text-[13.5px];
 }
 .prose :deep(th) {
-  @apply text-left text-text-primary font-semibold p-3;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.2);
+  @apply text-left text-text-primary font-semibold px-3 py-2;
+  border-bottom: 1px solid var(--hairline);
+  background: #fafbfc;
 }
 .prose :deep(td) {
-  @apply text-text-secondary p-3;
-  border-bottom: 1px solid rgba(28, 25, 23, 0.1);
+  @apply text-text-secondary px-3 py-2;
+  border-bottom: 1px solid #f0f2f4;
 }
 </style>
