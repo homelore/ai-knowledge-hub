@@ -3,127 +3,84 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════
-   编辑档案风 · 基础层
+   浅色数据面板 · 基础层
    ═══════════════════════════════════════════════════ */
 :root {
   color-scheme: light;
-  --ink: #1c1917;
-  --paper: #f3ede1;
-  --paper-2: #faf6ee;
-  --sienna: #b8420f;
-  --hairline: rgba(28, 25, 23, 0.12);
+  --ink: #15181c;
+  --ink-2: #586069;
+  --ink-3: #6b7480;
+  --surface: #ffffff;
+  --page: #f6f7f8;
+  --accent: #2557d6;
+  --hairline: #e5e8eb;
+  --hairline-soft: #f0f2f4;
 }
 
 html,
 body {
-  background-color: var(--paper);
+  background-color: var(--page);
   color: var(--ink);
   font-family: 'Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue',
     Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: 'ss01', 'cv11';
 }
 
-/* 纸纹噪点叠层 —— 固定在视口，不拦截事件 */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-  opacity: 0.045;
-}
-
-#__nuxt {
-  position: relative;
-  z-index: 1;
-}
-
-/* 标题统一衬线 */
 h1, h2, h3, h4, h5 {
-  font-family: 'Fraunces', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
-    'STSong', serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: 'Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* ═══════════════════════════════════════════════════
-   组件类（保留旧类名，重定义为编辑档案风）
+   组件类（类名保持兼容，样式换成面板语言）
    ═══════════════════════════════════════════════════ */
 
-/* 渐变文字 → 直接用墨色（旧页面大量引用，保持不报错） */
 .gradient-text {
   color: var(--ink);
   -webkit-text-fill-color: var(--ink);
   background: none;
 }
 
-/* 渐变边框 → 改为细线 hairline */
 .gradient-border {
   position: relative;
 }
-.gradient-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, rgba(28, 25, 23, 0.14), rgba(28, 25, 23, 0.04));
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
 
-/* 卡片：纸页 + 暖阴影 */
+/* 卡片：白面 + 发丝线，靠表面层级表达深度，不用大阴影 */
 .card {
   @apply bg-bg-card border rounded-card;
   border-color: var(--hairline);
-  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -12px rgba(28, 25, 23, 0.18);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 1px 2px rgba(21, 24, 28, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .card:hover {
-  box-shadow: 0 2px 4px rgba(28, 25, 23, 0.06), 0 18px 40px -16px rgba(28, 25, 23, 0.28);
-  border-color: rgba(28, 25, 23, 0.22);
+  border-color: #d5dae0;
+  box-shadow: 0 2px 8px rgba(21, 24, 28, 0.06);
 }
 
-/* 胶囊标签 → 编辑风：小字号、细边、无背景或淡底 */
+/* 标签：细边、无彩色底 */
 .chip {
-  @apply inline-flex items-center px-2.5 py-1 text-[11px] font-medium tracking-wide rounded-chip;
+  @apply inline-flex items-center px-2 py-0.5 text-[11.5px] rounded-chip;
   font-family: 'Manrope', sans-serif;
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  background: #f7f8f9;
 }
 
-/* ═══════════════════════════════════════════════════
-   编辑档案风专属类
-   ═══════════════════════════════════════════════════ */
-
-/* 眉题（kicker）：等宽大写小标签 */
+/* 眉题：小字、正常字距、弱化色，不再大写加宽 */
 .kicker {
-  @apply inline-flex items-center text-[11px] font-mono uppercase tracking-widest2;
-  color: var(--sienna);
-  letter-spacing: 0.18em;
-}
-.kicker::before {
-  content: '';
-  width: 24px;
-  height: 1px;
-  background: var(--sienna);
-  margin-right: 10px;
-  display: inline-block;
+  @apply inline-flex items-center text-[12px];
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
 }
 
-/* 展示标题 */
+/* 展示标题：无衬线超粗、紧字距 */
 .display {
-  font-family: 'Fraunces', 'Noto Serif SC', 'Source Han Serif SC', serif;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-family: 'Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
 
 /* 发丝分隔线 */
@@ -133,37 +90,38 @@ h1, h2, h3, h4, h5 {
 
 /* 主按钮：墨色实心 */
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip transition-all;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip;
   background: var(--ink);
-  color: #faf6ee;
+  color: #ffffff;
+  transition: background-color 0.15s ease;
 }
 .btn-primary:hover {
-  background: var(--sienna);
-  transform: translateY(-1px);
+  background: #2b3038;
 }
 
-/* 次按钮：墨线描边 */
+/* 次按钮：白面细边 */
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip transition-all;
-  border: 1px solid var(--ink);
-  color: var(--ink);
-  background: transparent;
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium rounded-chip;
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  background: var(--surface);
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .btn-ghost:hover {
-  background: var(--ink);
-  color: #faf6ee;
+  border-color: #c9d0d6;
+  color: var(--ink);
 }
 
-/* 链接下划线动效 */
+/* 文字链接的下划线 */
 .link-underline {
-  background-image: linear-gradient(var(--sienna), var(--sienna));
-  background-size: 0% 1.5px;
+  background-image: linear-gradient(var(--hairline), var(--hairline));
+  background-size: 100% 1px;
   background-repeat: no-repeat;
   background-position: 0 100%;
-  transition: background-size 0.3s ease;
+  transition: color 0.15s ease;
 }
 .link-underline:hover {
-  background-size: 100% 1.5px;
+  color: var(--ink);
 }
 
 /* 数字：等宽 tabular */
@@ -174,12 +132,12 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ═══════════════════════════════════════════════════
-   入场动画（错峰揭示）
+   入场动画：只做一次轻微上浮
    ═══════════════════════════════════════════════════ */
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -188,7 +146,7 @@ h1, h2, h3, h4, h5 {
 }
 .reveal {
   opacity: 0;
-  animation: reveal-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: reveal-up 0.4s ease-out forwards;
   animation-delay: var(--d, 0s);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -199,52 +157,52 @@ h1, h2, h3, h4, h5 {
 }
 
 /* ═══════════════════════════════════════════════════
-   滚动条（浅色）
+   滚动条
    ═══════════════════════════════════════════════════ */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--paper);
+  background: var(--page);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(28, 25, 23, 0.2);
-  border-radius: 2px;
-  border: 2px solid var(--paper);
+  background: #d5dae0;
+  border-radius: 6px;
+  border: 2px solid var(--page);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(28, 25, 23, 0.35);
+  background: #bcc4cc;
 }
 
-/* 链接默认色 */
+/* 链接：默认继承文字色，强调色只给交互 */
 a {
-  @apply transition-colors;
-  color: var(--sienna);
+  color: inherit;
+  transition: color 0.15s ease;
 }
 a:hover {
-  color: var(--ink);
+  color: var(--accent);
 }
 
 /* ═══════════════════════════════════════════════════
-   Pygments 代码高亮（保留暗色，与纸底形成对比）
+   Pygments 代码高亮（深色块，与浅色底对比）
    ═══════════════════════════════════════════════════ */
-.codehilite { background: #1c1917; color: #f8f8f2; border-radius: 4px; padding: 1rem; overflow-x: auto; }
+.codehilite { background: #15181c; color: #f8f8f2; border-radius: 10px; padding: 1rem; overflow-x: auto; }
 .codehilite .hll { background-color: #49483e }
-.codehilite .c { color: #9a9a9a } /* Comment */
-.codehilite .err { color: #e06c75; background-color: #1e0010 } /* Error */
-.codehilite .k { color: #c678dd } /* Keyword */
-.codehilite .l { color: #d19a66 } /* Literal */
-.codehilite .n { color: #e5c07b } /* Name */
-.codehilite .o { color: #56b6c2 } /* Operator */
-.codehilite .p { color: #abb2bf } /* Punctuation */
+.codehilite .c { color: #9a9a9a }
+.codehilite .err { color: #e06c75; background-color: #1e0010 }
+.codehilite .k { color: #c678dd }
+.codehilite .l { color: #d19a66 }
+.codehilite .n { color: #e5c07b }
+.codehilite .o { color: #56b6c2 }
+.codehilite .p { color: #abb2bf }
 .codehilite .cm { color: #9a9a9a }
 .codehilite .c1 { color: #9a9a9a }
 .codehilite .kd { color: #c678dd }
-.codehilite .s { color: #98c379 } /* Literal.String */
+.codehilite .s { color: #98c379 }
 .codehilite .s2 { color: #98c379 }
 .codehilite .mi { color: #d19a66 }
-.codehilite .nf { color: #61afef } /* Name.Function */
+.codehilite .nf { color: #61afef }
 .codehilite .nc { color: #e5c07b }
 .codehilite .nt { color: #e06c75 }
 .codehilite .na { color: #d19a66 }

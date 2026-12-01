@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// 编辑档案风（Editorial Archive）设计令牌
-// 暖白纸感底 + 墨黑文字 + 单一焦赭强调色；衬线标题 / 无衬线正文 / 等宽数字
+// 浅色数据面板风：冷灰底 + 白卡 + 发丝线 + 单一钴蓝强调色
+// 标题 Manrope 800 / 正文 Manrope / 数字 JetBrains Mono
 export default {
   content: [
     './components/**/*.{vue,js,ts}',
@@ -11,71 +11,70 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 纸感背景层次
+        // 表面层次
         bg: {
-          DEFAULT: '#f3ede1',   // 主底：暖奶纸
-          light: '#faf6ee',     // 卡片/区块：更亮的纸
-          card: '#fbf8f2',      // 卡片内底
-          soft: 'rgba(243, 237, 225, 0.85)'
+          DEFAULT: '#f6f7f8',   // 页面底：冷灰
+          light: '#ffffff',     // 区块底
+          card: '#ffffff',      // 卡片底
+          soft: '#ffffff'       // 顶栏（不透明，取消毛玻璃）
         },
         // 墨色文字层次
         text: {
-          primary: '#1c1917',   // 主墨
-          secondary: '#4b463f', // 次墨
-          muted: '#8a8478'      // 淡墨
+          primary: '#15181c',   // 主文字
+          secondary: '#586069', // 次要文字
+          muted: '#6b7480'      // 弱化文字（对比度 4.6:1）
         },
-        // 主强调色：焦赭（burnt sienna）—— 全站唯一跳跃色
+        // 发丝线
+        line: {
+          DEFAULT: '#e5e8eb',
+          soft: '#f0f2f4'
+        },
+        // 唯一强调色：钴蓝（旧类名 accent-sienna 保留为同值，避免断链）
         accent: {
-          DEFAULT: '#b8420f',
-          sienna: '#b8420f',
-          soft: 'rgba(184, 66, 15, 0.10)',
-          // 次级点缀：统一调为低饱和大地色，保证整体协调（仍沿用旧类名避免断链）
-          blue: '#2b4a7a',
-          green: '#2f6b4f',
-          purple: '#6d3b5c',
+          DEFAULT: '#2557d6',
+          sienna: '#2557d6',
+          soft: 'rgba(37, 87, 214, 0.09)',
+          blue: '#2557d6',
+          green: '#137a4b',
+          purple: '#5b4a8a',
           gold: '#a8761a',
-          pink: '#9c4a55',
-          red: '#9c2a2a'
+          pink: '#a3496a',
+          red: '#c0392b'
         },
-        // 主题色（编辑档案风：低饱和印刷色）
+        // 主题色：统一收敛为墨灰，强调色只在交互上出现
         topic: {
-          llm: '#9c3a12',
-          rag: '#2d6a4f',
-          agent: '#1d4e89',
-          transformer: '#a8761a',
-          diffusion: '#7c3a5c',
-          mlops: '#5c5c5c'
+          llm: '#5c6570',
+          rag: '#5c6570',
+          agent: '#5c6570',
+          transformer: '#5c6570',
+          diffusion: '#5c6570',
+          mlops: '#5c6570'
         }
       },
       fontFamily: {
-        // 标题：Fraunces（拉丁）+ 思源宋体回退，形成一致衬线感
         serif: ['Fraunces', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'serif'],
-        // 正文：Manrope（拉丁）+ 中文字体回退
         sans: ['Manrope', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', 'Arial', 'sans-serif'],
-        // 数字/代码：JetBrains Mono
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
       },
       borderRadius: {
-        card: '4px',     // 编辑风格：小圆角，接近直角
-        chip: '2px'
+        card: '12px',
+        chip: '6px'
       },
       boxShadow: {
-        // 纸页阴影：柔和、暖调，无霓虹辉光
-        card: '0 1px 2px rgba(28,25,23,0.04), 0 8px 24px -12px rgba(28,25,23,0.18)',
-        cardHover: '0 2px 4px rgba(28,25,23,0.06), 0 18px 40px -16px rgba(28,25,23,0.28)',
-        // 保留旧类名映射到纸感阴影，避免断链
-        glow: '0 12px 32px -12px rgba(184,66,15,0.35)',
-        glowBlue: '0 12px 32px -12px rgba(43,74,122,0.30)',
-        glowGreen: '0 12px 32px -12px rgba(47,107,79,0.30)'
+        card: '0 1px 2px rgba(21, 24, 28, 0.05)',
+        cardHover: '0 2px 8px rgba(21, 24, 28, 0.07)',
+        glow: '0 1px 2px rgba(21, 24, 28, 0.05)',
+        glowBlue: '0 1px 2px rgba(21, 24, 28, 0.05)',
+        glowGreen: '0 1px 2px rgba(21, 24, 28, 0.05)'
       },
       backgroundImage: {
-        // 旧的渐变类重定义为纸感纯色/极淡纹理，保留类名不报错
-        'gradient-text': 'linear-gradient(135deg, #1c1917 0%, #1c1917 100%)',
-        'gradient-card': 'linear-gradient(180deg, #fbf8f2 0%, #faf6ee 100%)',
-        'gradient-hero': 'radial-gradient(ellipse at top, rgba(184,66,15,0.06) 0%, transparent 60%)'
+        // 旧的渐变类统一退回纯色，保留类名不报错
+        'gradient-text': 'linear-gradient(180deg, #15181c 0%, #15181c 100%)',
+        'gradient-card': 'linear-gradient(180deg, #ffffff 0%, #ffffff 100%)',
+        'gradient-hero': 'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)'
       },
       letterSpacing: {
-        widest2: '0.18em'
+        widest2: '0.02em'
       }
     }
   },
